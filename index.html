@@ -3,115 +3,180 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Bella’s Calendar Assistant (Reclaim-ish)</title>
+  <title>Bella Calendar Assistant</title>
 
-  <!-- FullCalendar (no build step, CDN) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css">
 
   <style>
     :root{
-      --bg:#0b0f17; --panel:#0f1624; --muted:#9fb0c6; --text:#e7eefc;
-      --accent:#7dd3fc; --accent2:#a78bfa; --ok:#34d399; --warn:#fbbf24; --bad:#fb7185;
-      --line:#1f2a3d;
-      --radius:16px;
-      --shadow: 0 12px 40px rgba(0,0,0,.35);
+      --bg: #f7f8fb;
+      --panel: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --shadow: 0 10px 30px rgba(15, 23, 42, .08);
+      --radius: 16px;
+
+      --fixed: rgba(59,130,246,.18);   /* blue */
+      --focus: rgba(168,85,247,.18);   /* purple */
+      --task: rgba(236,72,153,.16);    /* pink */
+      --btn: #0f172a;
+      --btnText: #ffffff;
+      --btnSoft: #eef2ff;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      background: linear-gradient(180deg, #ffffff 0%, var(--bg) 30%, var(--bg) 100%);
+      color:var(--text);
       font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
     }
-    body{ margin:0; background:radial-gradient(1200px 700px at 20% 0%, #132044 0%, var(--bg) 55%); color:var(--text); }
+
     header{
-      padding:18px 20px; border-bottom:1px solid var(--line);
-      display:flex; gap:12px; align-items:center; justify-content:space-between;
-      position:sticky; top:0; background:rgba(11,15,23,.8); backdrop-filter: blur(10px);
-      z-index:10;
+      position: sticky;
+      top:0;
+      z-index: 10;
+      background: rgba(255,255,255,.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 18px;
+      display:flex;
+      justify-content: space-between;
+      align-items: center;
+      gap:12px;
     }
-    header h1{ margin:0; font-size:16px; letter-spacing:.3px; font-weight:700; }
-    header .sub{ color:var(--muted); font-size:12px; margin-top:2px; }
-    .wrap{ display:grid; grid-template-columns: 360px 1fr; gap:16px; padding:16px; }
-    @media (max-width: 980px){ .wrap{ grid-template-columns: 1fr; } }
+    header h1{ margin:0; font-size:14px; letter-spacing:.2px; }
+    header .sub{ margin-top:3px; font-size:12px; color:var(--muted); }
+
+    .wrap{
+      padding: 16px;
+      display:grid;
+      grid-template-columns: 360px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 980px){
+      .wrap{ grid-template-columns: 1fr; }
+    }
 
     .panel{
-      background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
-      border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow);
-      padding:14px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
     }
     .panel h2{ margin:0 0 10px 0; font-size:14px; }
-    .panel p{ margin:8px 0; color:var(--muted); font-size:12px; line-height:1.4; }
-    .row{ display:flex; gap:10px; align-items:center; }
-    .row > * { flex:1; }
-    label{ display:block; font-size:12px; color:var(--muted); margin:10px 0 6px; }
-    input, select, textarea{
-      width:100%; box-sizing:border-box; padding:10px 10px;
-      border-radius:12px; border:1px solid var(--line);
-      background:#0c1321; color:var(--text);
-      outline:none;
-    }
-    textarea{ min-height:72px; resize:vertical; }
-    .btns{ display:flex; gap:10px; margin-top:10px; flex-wrap:wrap; }
-    button{
-      cursor:pointer; border:1px solid var(--line);
-      background:#0c1321; color:var(--text);
-      padding:10px 12px; border-radius:12px; font-weight:700; font-size:12px;
-    }
-    button:hover{ border-color:#2e3b55; }
-    button.primary{ background: linear-gradient(90deg, rgba(125,211,252,.22), rgba(167,139,250,.18)); border-color:#2b3a55; }
-    button.good{ background: rgba(52,211,153,.16); border-color: rgba(52,211,153,.35); }
-    button.warn{ background: rgba(251,191,36,.14); border-color: rgba(251,191,36,.35); }
-    button.bad{ background: rgba(251,113,133,.14); border-color: rgba(251,113,133,.35); }
+    .panel p{ margin: 8px 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
 
-    .hint{ font-size:12px; color:var(--muted); margin-top:10px; }
-    .pill{ display:inline-flex; gap:8px; align-items:center; padding:6px 10px; border-radius:999px;
-      border:1px solid var(--line); background:rgba(255,255,255,.02); font-size:12px; color:var(--muted);
+    label{ display:block; margin: 10px 0 6px; font-size: 12px; color: var(--muted); }
+    input, select, textarea{
+      width:100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      background: #ffffff;
+      color: var(--text);
+      outline: none;
     }
-    .legend{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
-    .dot{ width:10px; height:10px; border-radius:50%; display:inline-block; }
-    .dot.fixed{ background: var(--accent); }
-    .dot.focus{ background: var(--accent2); }
-    .dot.lunch{ background: var(--ok); }
-    .dot.task{ background: #f472b6; }
-    .small{ font-size:11px; color:var(--muted); }
+    textarea{ min-height: 72px; resize: vertical; }
+
+    .row{ display:flex; gap:10px; }
+    .row > * { flex:1; }
+
+    .btns{ display:flex; gap:10px; flex-wrap:wrap; margin-top: 10px; }
+    button{
+      cursor:pointer;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-weight: 800;
+      font-size: 12px;
+      background: var(--btnSoft);
+      color: var(--text);
+    }
+    button.primary{
+      background: var(--btn);
+      color: var(--btnText);
+      border-color: rgba(15,23,42,.15);
+    }
+    button:hover{ filter: brightness(0.98); }
+
+    .legend{ display:flex; gap:8px; flex-wrap:wrap; margin-top: 10px; }
+    .pill{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .dot{ width:10px; height:10px; border-radius: 50%; display:inline-block; }
+    .dot.fixed{ background: rgba(59,130,246,.7); }
+    .dot.focus{ background: rgba(168,85,247,.7); }
+    .dot.task{ background: rgba(236,72,153,.7); }
 
     #calendar{
-      background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
-      border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow);
-      padding:10px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 10px;
     }
-    .fc{ --fc-border-color: rgba(31,42,61,.9); --fc-page-bg-color: transparent; --fc-neutral-bg-color: transparent; }
-    .fc .fc-timegrid-slot-label{ color: var(--muted); }
-    .fc .fc-col-header-cell-cushion{ color: var(--muted); font-size:12px; font-weight:700; }
-    .fc .fc-toolbar-title{ font-size:14px; }
-    .fc .fc-button{ border-radius:12px; border:1px solid var(--line); background:#0c1321; }
-    .fc .fc-button-primary:not(:disabled).fc-button-active,
-    .fc .fc-button-primary:not(:disabled):active{ background:#101a2c; border-color:#2e3b55; }
 
-    /* Event styles */
-    .ev-fixed{ box-shadow: inset 0 0 0 1px rgba(125,211,252,.35); }
-    .ev-focus{ box-shadow: inset 0 0 0 1px rgba(167,139,250,.35); }
-    .ev-lunch{ box-shadow: inset 0 0 0 1px rgba(52,211,153,.35); }
-    .ev-task{ box-shadow: inset 0 0 0 1px rgba(244,114,182,.35); }
+    /* FullCalendar tweaks */
+    .fc{
+      --fc-border-color: var(--line);
+      --fc-page-bg-color: transparent;
+      --fc-neutral-bg-color: transparent;
+      --fc-today-bg-color: rgba(59,130,246,.06);
+    }
+    .fc .fc-toolbar-title{ font-size:14px; }
+    .fc .fc-button{
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--text);
+    }
+    .fc .fc-button-primary:not(:disabled).fc-button-active,
+    .fc .fc-button-primary:not(:disabled):active{
+      background: #0f172a;
+      color: #fff;
+      border-color: rgba(15,23,42,.15);
+    }
+
+    /* Event outlines */
+    .ev-fixed{ box-shadow: inset 0 0 0 1px rgba(59,130,246,.25); }
+    .ev-focus{ box-shadow: inset 0 0 0 1px rgba(168,85,247,.25); }
+    .ev-task{ box-shadow: inset 0 0 0 1px rgba(236,72,153,.25); }
   </style>
 </head>
 
 <body>
 <header>
   <div>
-    <h1>Calendar Assistant (Reclaim-ish, but yours)</h1>
-    <div class="sub">Drag events • resize events • click an event to edit • auto-plans focus + lunches • saves locally</div>
+    <h1>Calendar Assistant</h1>
+    <div class="sub">Fixed schedule is locked. Focus + tasks are draggable/resizable. Regenerate focuses only the current week.</div>
   </div>
-  <div class="pill" title="Everything saves in your browser. No server. No accounts. No drama.">
+
+  <div class="pill">
     <span class="dot fixed"></span><span>Fixed</span>
     <span class="dot focus"></span><span>Focus</span>
-    <span class="dot lunch"></span><span>Lunch</span>
     <span class="dot task"></span><span>Tasks</span>
   </div>
 </header>
 
 <div class="wrap">
   <aside class="panel">
-    <h2>Add / Edit Tasks</h2>
-    <p>This is the part where you pretend you’ll “stay organized.” It will still help.</p>
+    <h2>Add a Task</h2>
+    <p>For when you want to schedule something besides “panic.”</p>
 
     <label>Title</label>
-    <input id="title" placeholder="e.g., Study: Data Mgmt Midterm" />
+    <input id="title" placeholder="e.g., Study: Data Mgmt" />
 
     <div class="row">
       <div>
@@ -131,7 +196,6 @@
         <select id="type">
           <option value="task">Task</option>
           <option value="focus">Focus</option>
-          <option value="lunch">Lunch</option>
         </select>
       </div>
     </div>
@@ -139,32 +203,29 @@
     <div class="row">
       <div>
         <label>Start</label>
-        <input id="start" type="time" value="10:00" />
+        <input id="start" type="time" value="15:00" />
       </div>
       <div>
         <label>End</label>
-        <input id="end" type="time" value="11:00" />
+        <input id="end" type="time" value="16:30" />
       </div>
     </div>
 
     <label>Notes (optional)</label>
-    <textarea id="notes" placeholder="Any constraints, what you’ll do, etc."></textarea>
+    <textarea id="notes" placeholder="Constraints, what you’ll do, etc."></textarea>
 
     <div class="btns">
-      <button class="primary" id="addBtn">Add to Calendar</button>
-      <button class="warn" id="regenBtn" title="Clears focus+lunch then regenerates them">Re-generate Focus + Lunch</button>
-      <button class="bad" id="resetBtn" title="Resets to your fixed schedule only">Hard Reset</button>
+      <button class="primary" id="addBtn">Add</button>
+      <button id="regenBtn" title="Removes focus blocks in the visible week and rebuilds them">Regenerate Focus Time</button>
+      <button id="resetBtn" title="Deletes your saved tasks + focus. Fixed schedule stays.">Reset Tasks + Focus</button>
     </div>
 
     <div class="legend">
-      <span class="small">Auto rules:</span>
-      <span class="pill"><span class="dot focus"></span>24h focus = 12×2h blocks (Mon–Sat)</span>
-      <span class="pill"><span class="dot lunch"></span>Lunch = 45m (Mon–Sat)</span>
+      <span class="pill"><span class="dot fixed"></span>Fixed = classes + gym + lunch + research</span>
+      <span class="pill"><span class="dot focus"></span>Focus = auto-planned (9am–8pm)</span>
     </div>
 
-    <p class="hint">
-      Tip: click an event to rename/change notes or delete it. Your schedule is stored in your browser (localStorage).
-    </p>
+    <p><b>Focus rules:</b> never before 9:00 AM, never after 8:00 PM, block sizes 1–4 hours, target ≥ 20 hours/week (Mon–Sat).</p>
   </aside>
 
   <main id="calendar"></main>
@@ -172,34 +233,40 @@
 
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
 <script>
-/**
- * Bella’s Calendar Assistant
- * - Single-file app (index.html)
- * - FullCalendar UI
- * - Fixed schedule seeded from your screenshot + your Thursday research note
- * - Auto-scheduling focus + lunches (simple greedy algorithm)
- * - Local persistence (localStorage)
- */
+/* ========= Storage ========= */
+const LS_KEY = "bella_calendar_nonfixed_v2";
 
-/* ====== Utilities ====== */
-const LS_KEY = "bella_calendar_events_v1";
+function loadNonFixed(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  }catch{
+    return [];
+  }
+}
+function saveNonFixed(events){
+  localStorage.setItem(LS_KEY, JSON.stringify(events));
+}
 
-function startOfWeek(d = new Date()){
-  // Monday as week start
+/* ========= Helpers ========= */
+function uid(){ return Math.random().toString(16).slice(2) + Date.now().toString(16); }
+function overlaps(aStart,aEnd,bStart,bEnd){ return (aStart < bEnd) && (bStart < aEnd); }
+function mins(ms){ return Math.round(ms/60000); }
+
+function startOfWeekMonday(d){
   const date = new Date(d);
-  const day = date.getDay(); // 0=Sun..6=Sat
+  const day = date.getDay(); // 0 Sun..6 Sat
   const diff = (day === 0 ? -6 : 1 - day);
   date.setDate(date.getDate() + diff);
   date.setHours(0,0,0,0);
   return date;
 }
-function addDays(date, days){
-  const d = new Date(date);
+function addDays(base, days){
+  const d = new Date(base);
   d.setDate(d.getDate() + days);
   return d;
-}
-function toISO(date){
-  return date.toISOString().replace(".000",""); // cleaner
 }
 function setTime(baseDate, hhmm){
   const [h,m] = hhmm.split(":").map(Number);
@@ -207,118 +274,90 @@ function setTime(baseDate, hhmm){
   d.setHours(h,m,0,0);
   return d;
 }
-function minutesBetween(a,b){ return Math.round((b - a)/60000); }
-function overlaps(aStart,aEnd,bStart,bEnd){
-  return (aStart < bEnd) && (bStart < aEnd);
-}
-function uid(){ return Math.random().toString(16).slice(2) + Date.now().toString(16); }
-
-/* ====== Event Model ======
-  { id, title, start, end, extendedProps: { kind, locked, notes } }
-  kind: fixed | focus | lunch | task
-*/
 function colorFor(kind){
-  if(kind === "fixed") return "rgba(125,211,252,.22)";
-  if(kind === "focus") return "rgba(167,139,250,.20)";
-  if(kind === "lunch") return "rgba(52,211,153,.18)";
-  return "rgba(244,114,182,.18)";
+  if(kind === "fixed") return "rgba(59,130,246,.18)";
+  if(kind === "focus") return "rgba(168,85,247,.18)";
+  return "rgba(236,72,153,.16)";
 }
 function classFor(kind){
   if(kind === "fixed") return "ev-fixed";
   if(kind === "focus") return "ev-focus";
-  if(kind === "lunch") return "ev-lunch";
   return "ev-task";
 }
 
-/* ====== Your fixed schedule (from screenshot + your note) ======
-   IMPORTANT: The screenshot doesn’t show minute-level precision, so times below are a sane interpretation.
-   If FAU uses slightly different end times, you can drag/resize them in the UI and it will save.
+/* ========= Fixed recurring schedule =========
+   These appear every week. Locked. Not saved in localStorage.
 */
-function seedFixedEvents(weekStart){
-  const ev = [];
-  const dayDate = (dow) => addDays(weekStart, (dow === 0 ? 6 : dow-1)); // FullCalendar default week starts Monday in this config
+const fixedRecurring = [
+  // --- Classes (from screenshot; adjust in UI by editing code if needed) ---
+  { title:"Data Mgmt Analysis w/ Excel", daysOfWeek:[1], startTime:"14:00", endTime:"17:00", notes:"Mon 2–5" },
+  { title:"Life Science Lab", daysOfWeek:[1], startTime:"17:00", endTime:"19:00", notes:"Mon 5–7" },
 
-  // Monday
-  ev.push(makeFixed("Data Mgmt Analysis w/ Excel", 1, "14:00", "17:00", "From screenshot: Mon 2–5pm"));
-  ev.push(makeFixed("Life Science Lab", 1, "17:00", "19:00", "From screenshot: Mon 5–7pm"));
+  { title:"Life Science", daysOfWeek:[2], startTime:"12:00", endTime:"14:00", notes:"Tue 12–2" },
+  { title:"Intro to Hispanic Lit.", daysOfWeek:[2], startTime:"14:00", endTime:"15:00", notes:"Tue 2–3" },
 
-  // Tuesday
-  ev.push(makeFixed("Life Science", 2, "12:00", "14:00", "From screenshot: Tue 12–2pm"));
-  ev.push(makeFixed("Intro to Hispanic Lit.", 2, "14:00", "15:00", "From screenshot: Tue 2–3pm"));
+  { title:"Honors Film Appreciation", daysOfWeek:[3], startTime:"09:00", endTime:"11:00", notes:"Wed 9–11" },
+  { title:"Art Appreciation", daysOfWeek:[3], startTime:"14:00", endTime:"15:00", notes:"Wed 2–3" },
+  { title:"RI: Exper Design Data Analysis", daysOfWeek:[3], startTime:"16:00", endTime:"17:00", notes:"Wed 4–5" },
 
-  // Wednesday
-  ev.push(makeFixed("Honors Film Appreciation", 3, "09:00", "11:00", "From screenshot: Wed ~9–11am"));
-  ev.push(makeFixed("Art Appreciation", 3, "14:00", "15:00", "From screenshot: Wed 2–3pm"));
-  ev.push(makeFixed("RI: Exper Design Data Analysis", 3, "16:00", "17:00", "From screenshot: Wed ~4–5pm"));
+  { title:"Research (Finite Lattice)", daysOfWeek:[4], startTime:"09:00", endTime:"11:00", notes:"Thu 9–11" },
+  { title:"Intro to Hispanic Lit.", daysOfWeek:[4], startTime:"14:00", endTime:"15:00", notes:"Thu 2–3" },
 
-  // Thursday
-  ev.push(makeFixed("Research (Finite Lattice)", 4, "09:00", "11:00", "You said: Thu 9am, 2 hours"));
-  ev.push(makeFixed("Intro to Hispanic Lit.", 4, "14:00", "15:00", "From screenshot: Thu 2–3pm"));
+  { title:"Honors Film Appreciation", daysOfWeek:[5], startTime:"09:00", endTime:"11:00", notes:"Fri 9–11" },
+  { title:"Art Appreciation", daysOfWeek:[5], startTime:"14:00", endTime:"15:00", notes:"Fri 2–3" },
+  { title:"RI: Exper Design Data Analysis", daysOfWeek:[5], startTime:"16:00", endTime:"17:00", notes:"Fri 4–5" },
 
-  // Friday
-  ev.push(makeFixed("Honors Film Appreciation", 5, "09:00", "11:00", "From screenshot: Fri ~9–11am"));
-  ev.push(makeFixed("Art Appreciation", 5, "14:00", "15:00", "From screenshot: Fri 2–3pm"));
-  ev.push(makeFixed("RI: Exper Design Data Analysis", 5, "16:00", "17:00", "From screenshot: Fri ~4–5pm"));
+  // --- Gym + Lunch (your exact rules) ---
+  { title:"Gym", daysOfWeek:[1,4,5,6], startTime:"10:00", endTime:"12:00", notes:"Mon/Thu/Fri/Sat" },
+  { title:"Lunch", daysOfWeek:[1,4,5,6], startTime:"12:00", endTime:"13:00", notes:"Mon/Thu/Fri/Sat" },
 
-  return ev;
+  { title:"Gym", daysOfWeek:[2], startTime:"09:00", endTime:"10:30", notes:"Tue" },
+  { title:"Lunch", daysOfWeek:[2], startTime:"10:30", endTime:"11:30", notes:"Tue" },
 
-  function makeFixed(title, dow, startHHMM, endHHMM, notes){
-    const base = dayDate(dow);
-    return {
-      id: uid(),
-      title,
-      start: toISO(setTime(base, startHHMM)),
-      end: toISO(setTime(base, endHHMM)),
-      backgroundColor: colorFor("fixed"),
-      classNames: [classFor("fixed")],
-      editable: false,
-      durationEditable: false,
-      startEditable: false,
-      extendedProps: { kind:"fixed", locked:true, notes }
-    };
-  }
+  { title:"Gym", daysOfWeek:[3], startTime:"11:00", endTime:"12:30", notes:"Wed" },
+  { title:"Lunch", daysOfWeek:[3], startTime:"12:30", endTime:"13:30", notes:"Wed" },
+];
+
+function fixedToFullCalendarEvents(){
+  return fixedRecurring.map(r => ({
+    id: "fixed_" + uid(),
+    title: r.title,
+    daysOfWeek: r.daysOfWeek,
+    startTime: r.startTime,
+    endTime: r.endTime,
+    backgroundColor: colorFor("fixed"),
+    classNames: [classFor("fixed")],
+    editable: false,
+    durationEditable: false,
+    startEditable: false,
+    extendedProps: { kind:"fixed", locked:true, notes: r.notes || "" }
+  }));
 }
 
-/* ====== Storage ====== */
-function loadEvents(){
-  try{
-    const raw = localStorage.getItem(LS_KEY);
-    if(!raw) return null;
-    const parsed = JSON.parse(raw);
-    if(!Array.isArray(parsed)) return null;
-    return parsed;
-  }catch(e){
-    return null;
-  }
-}
-function saveEvents(events){
-  localStorage.setItem(LS_KEY, JSON.stringify(events));
-}
+/* ========= Focus Generator =========
+   Constraints:
+   - Mon–Sat only (no Sunday)
+   - Within 09:00–20:00
+   - Block size 60–240 min (1–4 hours)
+   - Target >= 20 hours/week
+   - Prefer 180 min blocks; then 120; then 60
+*/
+const FOCUS_TARGET_MIN = 20 * 60;
+const DAY_START = "09:00";
+const DAY_END = "20:00";
 
-/* ====== Scheduling ====== */
-function regenerateAuto(weekStart, events){
-  // Remove previous auto (focus + lunch) but keep user tasks + fixed
-  const kept = events.filter(e => !["focus","lunch"].includes(e.extendedProps?.kind));
-  const scheduled = [...kept];
-
-  scheduleLunches(weekStart, scheduled);
-  scheduleFocus(weekStart, scheduled, 24); // hours
-
-  return scheduled;
-}
-
-function getBusyIntervalsForDay(dow, weekStart, events){
-  const dayBase = addDays(weekStart, (dow === 0 ? 6 : dow-1));
-  const dayStart = new Date(dayBase); dayStart.setHours(0,0,0,0);
-  const dayEnd = new Date(dayBase); dayEnd.setHours(23,59,59,999);
+function getBusyIntervalsForDay(weekStart, dow, events){
+  // events: actual dated events (non-recurring) + expanded fixed for that week
+  const base = addDays(weekStart, dow-1); // dow 1=Mon
+  const dayStart = new Date(base); dayStart.setHours(0,0,0,0);
+  const dayEnd = new Date(base); dayEnd.setHours(23,59,59,999);
 
   const intervals = events
-    .map(e => ({ start:new Date(e.start), end:new Date(e.end), kind:e.extendedProps?.kind || "task" }))
+    .map(e => ({ start:new Date(e.start), end:new Date(e.end) }))
     .filter(it => it.start < dayEnd && it.end > dayStart)
     .map(it => ({
       start: it.start < dayStart ? dayStart : it.start,
-      end: it.end > dayEnd ? dayEnd : it.end,
-      kind: it.kind
+      end: it.end > dayEnd ? dayEnd : it.end
     }))
     .sort((a,b) => a.start - b.start);
 
@@ -329,197 +368,178 @@ function getBusyIntervalsForDay(dow, weekStart, events){
     const last = merged[merged.length-1];
     if(it.start <= last.end){
       last.end = new Date(Math.max(last.end, it.end));
-    } else {
-      merged.push(it);
-    }
+    } else merged.push(it);
   }
   return merged;
 }
 
-function findSlot(weekStart, events, dow, windowStartHHMM, windowEndHHMM, durationMin){
-  const dayBase = addDays(weekStart, (dow === 0 ? 6 : dow-1));
-  const winStart = setTime(dayBase, windowStartHHMM);
-  const winEnd = setTime(dayBase, windowEndHHMM);
+function findGaps(weekStart, dow, busy, winStartHHMM, winEndHHMM){
+  const base = addDays(weekStart, dow-1);
+  const winStart = setTime(base, winStartHHMM);
+  const winEnd = setTime(base, winEndHHMM);
 
-  const busy = getBusyIntervalsForDay(dow, weekStart, events);
+  const gaps = [];
+  let cursor = new Date(winStart);
 
-  // candidate pointer moves through time
-  let t = new Date(winStart);
-  while(t < winEnd){
-    const tEnd = new Date(t.getTime() + durationMin*60000);
-    if(tEnd > winEnd) return null;
+  for(const b of busy){
+    if(b.end <= winStart) continue;
+    if(b.start >= winEnd) break;
 
-    // if overlaps any busy interval, jump to end of that interval
-    let bumped = false;
-    for(const b of busy){
-      if(overlaps(t, tEnd, b.start, b.end)){
-        t = new Date(b.end);
-        bumped = true;
-        break;
+    const bs = b.start < winStart ? winStart : b.start;
+    const be = b.end > winEnd ? winEnd : b.end;
+
+    if(cursor < bs){
+      gaps.push({ start:new Date(cursor), end:new Date(bs) });
+    }
+    cursor = new Date(Math.max(cursor, be));
+  }
+
+  if(cursor < winEnd) gaps.push({ start:cursor, end:winEnd });
+  return gaps;
+}
+
+function generateFocusForWeek(calendar){
+  // Visible week start based on calendar date
+  const viewDate = calendar.getDate();
+  const weekStart = startOfWeekMonday(viewDate);
+
+  // Expand fixed recurring into dated busy blocks for this week
+  const expandedFixed = expandFixedForWeek(weekStart);
+
+  // Include non-fixed dated events that already exist (tasks + existing focus)
+  const existingNonFixed = calendar.getEvents()
+    .filter(e => e.extendedProps?.kind !== "fixed")
+    .map(e => ({ start:e.start, end:e.end, kind: e.extendedProps?.kind || "task" }));
+
+  // Busy = fixed + non-fixed tasks (but NOT focus, because we are regenerating focus)
+  const busyBase = [
+    ...expandedFixed,
+    ...existingNonFixed.filter(e => e.kind !== "focus")
+  ].map(e => ({ start: e.start, end: e.end }));
+
+  const focusEvents = [];
+  let remaining = FOCUS_TARGET_MIN;
+
+  const blockPrefs = [180, 120, 60];     // minutes
+  const maxBlock = 240;
+
+  // Mon..Sat
+  for(const dow of [1,2,3,4,5,6]){
+    if(remaining <= 0) break;
+
+    // Build busy intervals per day
+    const busyIntervals = getBusyIntervalsForDay(weekStart, dow, busyBase);
+
+    // Find gaps within allowed window 09:00–20:00
+    const gaps = findGaps(weekStart, dow, busyIntervals, DAY_START, DAY_END);
+
+    for(const gap of gaps){
+      if(remaining <= 0) break;
+      let gapMin = mins(gap.end - gap.start);
+      if(gapMin < 60) continue;
+
+      // Fill this gap with blocks, preferring 3h, then 2h, then 1h, respecting max 4h
+      let cursor = new Date(gap.start);
+
+      while(gapMin >= 60 && remaining > 0){
+        let chosen = null;
+
+        // choose preferred block that fits, but don't exceed remaining too aggressively
+        for(const p of blockPrefs){
+          if(p <= gapMin && p <= maxBlock){
+            chosen = p;
+            break;
+          }
+        }
+        // if gap is huge, you said up to 4 hours, so we can sometimes do 240
+        if(gapMin >= 240) chosen = 240;
+        // still nothing? drop to whatever fits
+        if(!chosen) chosen = Math.min(120, gapMin);
+        if(chosen < 60) break;
+
+        // If remaining is smaller, pick a smaller block if possible
+        if(remaining < chosen){
+          if(remaining >= 180 && gapMin >= 180) chosen = 180;
+          else if(remaining >= 120 && gapMin >= 120) chosen = 120;
+          else if(remaining >= 60 && gapMin >= 60) chosen = 60;
+          else break;
+        }
+
+        const end = new Date(cursor.getTime() + chosen*60000);
+        // hard stop: no focus past 20:00
+        const dayEnd = setTime(addDays(weekStart, dow-1), DAY_END);
+        if(end > dayEnd) break;
+
+        // create focus
+        focusEvents.push({
+          id: uid(),
+          title: "Focus",
+          start: cursor.toISOString(),
+          end: end.toISOString(),
+          backgroundColor: colorFor("focus"),
+          classNames: [classFor("focus")],
+          extendedProps: { kind:"focus", locked:false, notes:"Auto-generated. Drag/resize if you want." }
+        });
+
+        // advance
+        remaining -= chosen;
+        cursor = new Date(end);
+        gapMin = mins(gap.end - cursor);
       }
     }
-    if(bumped) continue;
-
-    return { start:t, end:tEnd };
   }
-  return null;
+
+  return focusEvents;
 }
 
-function scheduleLunches(weekStart, events){
-  // Lunch Mon–Sat (no Sunday): 45 min
-  // Preferred window: 12:00–14:30
-  // Fallback: 11:00–15:30
-  const days = [1,2,3,4,5,6];
-  for(const dow of days){
-    let slot = findSlot(weekStart, events, dow, "12:00","14:30",45);
-    if(!slot) slot = findSlot(weekStart, events, dow, "11:00","15:30",45);
-    if(!slot){
-      // worst-case fallback: 16:30–18:30 window (still 45)
-      slot = findSlot(weekStart, events, dow, "16:30","18:30",45);
-    }
-    if(slot){
-      events.push(makeAutoEvent("Lunch", slot.start, slot.end, "lunch", "Auto-planned lunch (45m). Move it if you want."));
+function expandFixedForWeek(weekStart){
+  // Create dated intervals for busy-checking only
+  const expanded = [];
+  for(const r of fixedRecurring){
+    for(const dow of r.daysOfWeek){
+      const base = addDays(weekStart, dow-1);
+      const start = setTime(base, r.startTime);
+      const end = setTime(base, r.endTime);
+      expanded.push({ start, end });
     }
   }
+  return expanded;
 }
 
-function scheduleFocus(weekStart, events, totalHours){
-  // Focus Mon–Sat only.
-  // 24 hours = 12 blocks × 2 hours.
-  // Try for 2 blocks/day (4h/day), greedy in these windows:
-  // - Morning window: 08:00–12:00
-  // - Afternoon window: 15:15–19:30
-  // - Evening fallback: 19:30–22:00
-  const totalBlocks = Math.round((totalHours*60)/120);
-  const days = [1,2,3,4,5,6];
-
-  let made = 0;
-  for(const dow of days){
-    if(made >= totalBlocks) break;
-
-    // 2 blocks per day
-    for(let i=0;i<2;i++){
-      if(made >= totalBlocks) break;
-
-      let slot =
-        findSlot(weekStart, events, dow, "08:00","12:00",120) ||
-        findSlot(weekStart, events, dow, "15:15","19:30",120) ||
-        findSlot(weekStart, events, dow, "19:30","22:00",120);
-
-      if(slot){
-        made++;
-        events.push(makeAutoEvent(
-          `Focus Block ${made}`,
-          slot.start,
-          slot.end,
-          "focus",
-          "Auto-scheduled focus time. Rename it to whatever you’re actually doing."
-        ));
-      }
-    }
-  }
-
-  // If we couldn't fit all blocks (rare, but humans love overbooking), try Saturday brute-force longer window.
-  while(made < totalBlocks){
-    const slot = findSlot(weekStart, events, 6, "08:00","22:00",120);
-    if(!slot) break;
-    made++;
-    events.push(makeAutoEvent(`Focus Block ${made}`, slot.start, slot.end, "focus", "Overflow focus block."));
-  }
-}
-
-function makeAutoEvent(title, startDate, endDate, kind, notes){
-  return {
-    id: uid(),
-    title,
-    start: toISO(startDate),
-    end: toISO(endDate),
-    backgroundColor: colorFor(kind),
-    classNames: [classFor(kind)],
-    extendedProps: { kind, locked:false, notes }
-  };
-}
-
-/* ====== App Init ====== */
-const weekStart = startOfWeek(new Date());
-let events = loadEvents();
-
-if(!events){
-  // First run: seed fixed, then auto-plan lunches + focus
-  events = seedFixedEvents(weekStart);
-  events = regenerateAuto(weekStart, events);
-  saveEvents(events);
-}
-
+/* ========= Calendar Setup ========= */
 const calendarEl = document.getElementById('calendar');
+const nonFixedStored = loadNonFixed();
+
 const calendar = new FullCalendar.Calendar(calendarEl, {
   initialView: 'timeGridWeek',
-  firstDay: 1,              // Monday
+  firstDay: 1,
   nowIndicator: true,
   height: 'auto',
   slotMinTime: "07:00:00",
   slotMaxTime: "22:00:00",
   allDaySlot: false,
-  editable: true,
   selectable: true,
-  selectMirror: true,
-  eventOverlap: true,       // allow overlaps for now; you can change to false if you want strictness
+  editable: true,
+
   headerToolbar: {
     left: 'prev,next today',
     center: 'title',
     right: 'timeGridWeek,timeGridDay'
   },
-  events,
+
+  eventSources: [
+    { events: fixedToFullCalendarEvents() },   // recurring fixed schedule
+    { events: nonFixedStored }                 // saved tasks + focus
+  ],
 
   eventAllow: function(dropInfo, draggedEvent){
-    // Prevent moving fixed events
-    const kind = draggedEvent.extendedProps?.kind;
     const locked = draggedEvent.extendedProps?.locked;
+    const kind = draggedEvent.extendedProps?.kind;
     if(kind === "fixed" || locked) return false;
     return true;
   },
 
-  eventDidMount: function(info){
-    // Keep fixed events uneditable
-    if(info.event.extendedProps?.kind === "fixed"){
-      info.event.setProp("editable", false);
-    }
-  },
-
-  eventChange: function(){
-    // Persist on drag/resize
-    persistFromCalendar();
-  },
-
-  eventClick: function(info){
-    const ev = info.event;
-    const kind = ev.extendedProps?.kind || "task";
-
-    // Fixed events: show details only
-    if(kind === "fixed"){
-      alert(`${ev.title}\n\nFixed event.\nNotes: ${ev.extendedProps?.notes || "(none)"}`);
-      return;
-    }
-
-    // Simple edit UI via prompt (keeps it single-file and dumb in a useful way)
-    const newTitle = prompt("Edit title (Cancel = keep):", ev.title);
-    if(newTitle !== null && newTitle.trim() !== "") ev.setProp("title", newTitle.trim());
-
-    const newNotes = prompt("Edit notes (Cancel = keep):", ev.extendedProps?.notes || "");
-    if(newNotes !== null){
-      ev.setExtendedProp("notes", newNotes);
-    }
-
-    const del = confirm("Delete this event? (OK = delete, Cancel = keep)");
-    if(del){
-      ev.remove();
-    }
-
-    persistFromCalendar();
-  },
-
   select: function(selectionInfo){
-    // Click-drag to create an event quickly
     const title = prompt("New event title:");
     if(title && title.trim()){
       calendar.addEvent({
@@ -531,29 +551,57 @@ const calendar = new FullCalendar.Calendar(calendarEl, {
         classNames: [classFor("task")],
         extendedProps: { kind:"task", locked:false, notes:"" }
       });
-      persistFromCalendar();
+      persistNonFixed();
     }
     calendar.unselect();
+  },
+
+  eventClick: function(info){
+    const ev = info.event;
+    const kind = ev.extendedProps?.kind || "task";
+
+    if(kind === "fixed"){
+      alert(`${ev.title}\n\nFixed event (locked).\n${ev.extendedProps?.notes || ""}`);
+      return;
+    }
+
+    const newTitle = prompt("Edit title (Cancel = keep):", ev.title);
+    if(newTitle !== null && newTitle.trim() !== "") ev.setProp("title", newTitle.trim());
+
+    const newNotes = prompt("Edit notes (Cancel = keep):", ev.extendedProps?.notes || "");
+    if(newNotes !== null) ev.setExtendedProp("notes", newNotes);
+
+    const del = confirm("Delete this event? (OK = delete)");
+    if(del) ev.remove();
+
+    persistNonFixed();
+  },
+
+  eventChange: function(){
+    persistNonFixed();
   }
 });
 
 calendar.render();
 
-/* ====== Sidebar Controls ====== */
+/* ========= Sidebar Buttons ========= */
 document.getElementById("addBtn").addEventListener("click", () => {
   const title = document.getElementById("title").value.trim() || "Untitled";
-  const dow = Number(document.getElementById("day").value);
-  const type = document.getElementById("type").value;
+  const dow = Number(document.getElementById("day").value); // 0..6
+  const type = document.getElementById("type").value;       // task|focus
   const startHHMM = document.getElementById("start").value;
   const endHHMM = document.getElementById("end").value;
   const notes = document.getElementById("notes").value || "";
 
-  const base = addDays(weekStart, (dow === 0 ? 6 : dow-1));
+  // Put it into the currently visible week, not “whatever week the page loaded”
+  const weekStart = startOfWeekMonday(calendar.getDate());
+  const dayIndex = (dow === 0) ? 6 : (dow - 1); // map Sunday to end
+  const base = addDays(weekStart, dayIndex);
   const start = setTime(base, startHHMM);
   const end = setTime(base, endHHMM);
 
   if(end <= start){
-    alert("End time has to be after start time. Humans invented time, unfortunately.");
+    alert("End time has to be after start time.");
     return;
   }
 
@@ -567,60 +615,73 @@ document.getElementById("addBtn").addEventListener("click", () => {
     extendedProps: { kind:type, locked:false, notes }
   });
 
-  persistFromCalendar();
+  persistNonFixed();
 });
 
 document.getElementById("regenBtn").addEventListener("click", () => {
-  // Pull current events, regenerate auto, reload calendar
-  const current = extractCalendarEvents();
-  const regenerated = regenerateAuto(weekStart, current);
-  replaceAllEvents(regenerated);
-  saveEvents(regenerated);
+  regenerateFocusCurrentWeek();
 });
 
 document.getElementById("resetBtn").addEventListener("click", () => {
-  const ok = confirm("This wipes tasks/focus/lunch and resets to the fixed schedule + fresh auto-plan. Proceed?");
+  const ok = confirm("Reset deletes your saved tasks + focus. Fixed schedule stays. Continue?");
   if(!ok) return;
-  let reset = seedFixedEvents(weekStart);
-  reset = regenerateAuto(weekStart, reset);
-  replaceAllEvents(reset);
-  saveEvents(reset);
+
+  // Remove all non-fixed events
+  calendar.getEvents().forEach(ev => {
+    if(ev.extendedProps?.kind !== "fixed") ev.remove();
+  });
+  persistNonFixed();
 });
 
-/* ====== Persistence helpers ====== */
-function extractCalendarEvents(){
-  return calendar.getEvents().map(ev => ({
-    id: ev.id,
-    title: ev.title,
-    start: ev.start ? ev.start.toISOString() : null,
-    end: ev.end ? ev.end.toISOString() : null,
-    backgroundColor: ev.backgroundColor || colorFor(ev.extendedProps?.kind || "task"),
-    classNames: ev.classNames || [],
-    editable: ev.extendedProps?.kind === "fixed" ? false : true,
-    durationEditable: ev.extendedProps?.kind === "fixed" ? false : true,
-    startEditable: ev.extendedProps?.kind === "fixed" ? false : true,
-    extendedProps: {
-      kind: ev.extendedProps?.kind || "task",
-      locked: !!ev.extendedProps?.locked,
-      notes: ev.extendedProps?.notes || ""
+/* ========= Persistence ========= */
+function persistNonFixed(){
+  const nonFixed = calendar.getEvents()
+    .filter(ev => ev.extendedProps?.kind !== "fixed")
+    .map(ev => ({
+      id: ev.id,
+      title: ev.title,
+      start: ev.start ? ev.start.toISOString() : null,
+      end: ev.end ? ev.end.toISOString() : null,
+      backgroundColor: ev.backgroundColor || colorFor(ev.extendedProps?.kind || "task"),
+      classNames: ev.classNames || [],
+      extendedProps: {
+        kind: ev.extendedProps?.kind || "task",
+        locked: !!ev.extendedProps?.locked,
+        notes: ev.extendedProps?.notes || ""
+      }
+    }));
+
+  saveNonFixed(nonFixed);
+}
+
+/* ========= Regenerate focus (works for real) ========= */
+function regenerateFocusCurrentWeek(){
+  const weekStart = startOfWeekMonday(calendar.getDate());
+  const weekEnd = addDays(weekStart, 7);
+
+  // Remove focus events only in this visible week
+  calendar.getEvents().forEach(ev => {
+    const kind = ev.extendedProps?.kind;
+    if(kind !== "focus") return;
+
+    const s = ev.start;
+    const e = ev.end || ev.start;
+    // if intersects week range
+    if(s < weekEnd && e > weekStart){
+      ev.remove();
     }
-  }));
-}
+  });
 
-function persistFromCalendar(){
-  const arr = extractCalendarEvents();
-  saveEvents(arr);
-}
+  // Generate new focus blocks for this week
+  const newFocus = generateFocusForWeek(calendar);
+  newFocus.forEach(e => calendar.addEvent(e));
 
-function replaceAllEvents(newEvents){
-  calendar.removeAllEvents();
-  for(const e of newEvents){
-    calendar.addEvent(e);
-  }
-}
+  persistNonFixed();
 
-/* Done. Go be productive or at least convincingly busy. */
+  // tiny confirmation without being annoying
+  const totalMins = newFocus.reduce((sum,e)=> sum + mins(new Date(e.end)-new Date(e.start)), 0);
+  console.log("Regenerated focus minutes:", totalMins);
+}
 </script>
 </body>
 </html>
-
