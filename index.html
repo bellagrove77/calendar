@@ -9,7 +9,8 @@
 
   <style>
     :root{
-      --bg: #f7f8fb;
+      /* Light UI */
+      --bg: #f6f7fb;
       --panel: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
@@ -17,12 +18,16 @@
       --shadow: 0 10px 30px rgba(15, 23, 42, .08);
       --radius: 16px;
 
-      --fixed: rgba(59,130,246,.18);   /* blue */
-      --focus: rgba(168,85,247,.18);   /* purple */
-      --task: rgba(236,72,153,.16);    /* pink */
       --btn: #0f172a;
       --btnText: #ffffff;
       --btnSoft: #eef2ff;
+
+      /* Non-class fixed categories (pastel but readable) */
+      --c-gym:      rgba(34,197,94,.28);   /* green */
+      --c-lunch:    rgba(245,158,11,.28);  /* amber */
+      --c-research: rgba(14,165,233,.30);  /* sky */
+      --c-focus:    rgba(168,85,247,.28);  /* purple */
+      --c-task:     rgba(236,72,153,.24);  /* pink */
     }
 
     *{ box-sizing:border-box; }
@@ -37,7 +42,7 @@
       position: sticky;
       top:0;
       z-index: 10;
-      background: rgba(255,255,255,.85);
+      background: rgba(255,255,255,.88);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
       padding: 14px 18px;
@@ -116,9 +121,12 @@
       color: var(--muted);
     }
     .dot{ width:10px; height:10px; border-radius: 50%; display:inline-block; }
-    .dot.fixed{ background: rgba(59,130,246,.7); }
-    .dot.focus{ background: rgba(168,85,247,.7); }
-    .dot.task{ background: rgba(236,72,153,.7); }
+    .dot.focus{ background: rgba(168,85,247,.9); }
+    .dot.task{ background: rgba(236,72,153,.9); }
+    .dot.gym{ background: rgba(34,197,94,.9); }
+    .dot.lunch{ background: rgba(245,158,11,.9); }
+    .dot.research{ background: rgba(14,165,233,.9); }
+    .dot.class{ background: rgba(99,102,241,.9); } /* generic marker for legend */
 
     #calendar{
       background: var(--panel);
@@ -133,7 +141,7 @@
       --fc-border-color: var(--line);
       --fc-page-bg-color: transparent;
       --fc-neutral-bg-color: transparent;
-      --fc-today-bg-color: rgba(59,130,246,.06);
+      --fc-today-bg-color: rgba(15,23,42,.04);
     }
     .fc .fc-toolbar-title{ font-size:14px; }
     .fc .fc-button{
@@ -148,11 +156,115 @@
       color: #fff;
       border-color: rgba(15,23,42,.15);
     }
+    .fc .fc-event-title, .fc .fc-event-time{
+      font-weight: 750;
+      color: rgba(15,23,42,.90);
+    }
 
-    /* Event outlines */
-    .ev-fixed{ box-shadow: inset 0 0 0 1px rgba(59,130,246,.25); }
-    .ev-focus{ box-shadow: inset 0 0 0 1px rgba(168,85,247,.25); }
-    .ev-task{ box-shadow: inset 0 0 0 1px rgba(236,72,153,.25); }
+    /* Event outlines for crispness */
+    .ev-fixed { box-shadow: inset 0 0 0 1px rgba(15,23,42,.12); }
+    .ev-focus { box-shadow: inset 0 0 0 1px rgba(168,85,247,.25); }
+    .ev-task  { box-shadow: inset 0 0 0 1px rgba(236,72,153,.20); }
+
+    /* Tiny notepad / todo */
+    .notepad{
+      position: fixed;
+      left: 14px;
+      bottom: 14px;
+      width: 270px;
+      max-height: 40vh;
+      display:flex;
+      flex-direction: column;
+      gap:10px;
+      background: rgba(255,255,255,.92);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 10px;
+      z-index: 20;
+      overflow:hidden;
+      backdrop-filter: blur(10px);
+    }
+    .notepad header{
+      position: static;
+      background: transparent;
+      border: none;
+      padding: 0;
+      display:flex;
+      justify-content: space-between;
+      align-items:center;
+      gap:10px;
+    }
+    .notepad h3{ margin:0; font-size:12px; }
+    .notepad .mini{
+      font-size:11px;
+      color: var(--muted);
+    }
+    .notepad .addRow{
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+    .notepad .addRow input{
+      padding: 8px 10px;
+      border-radius: 12px;
+    }
+    .notepad .addRow button{
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .notepad .list{
+      overflow:auto;
+      padding-right: 4px;
+      border-top: 1px dashed var(--line);
+      padding-top: 8px;
+    }
+    .notepad ul{
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display:flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .notepad li{
+      display:flex;
+      align-items:flex-start;
+      gap:8px;
+      padding: 6px 8px;
+      border: 1px solid rgba(226,232,240,.8);
+      background: rgba(248,250,252,.9);
+      border-radius: 12px;
+    }
+    .notepad li .text{
+      font-size: 12px;
+      line-height: 1.25;
+      flex:1;
+      color: rgba(15,23,42,.92);
+      user-select: text;
+      word-break: break-word;
+    }
+    .notepad li.done .text{
+      color: rgba(100,116,139,.95);
+      text-decoration: line-through;
+    }
+    .notepad li .x{
+      border:none;
+      background: transparent;
+      cursor:pointer;
+      color: rgba(100,116,139,.9);
+      font-weight: 900;
+      padding: 0 6px;
+      line-height: 1;
+    }
+    .notepad textarea{
+      min-height: 60px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+    }
   </style>
 </head>
 
@@ -160,11 +272,14 @@
 <header>
   <div>
     <h1>Calendar Assistant</h1>
-    <div class="sub">Fixed schedule is locked. Focus + tasks are draggable/resizable. Regenerate focuses only the current week.</div>
+    <div class="sub">Fixed schedule is locked. Focus + tasks are draggable. Regenerate rebuilds focus for the visible week.</div>
   </div>
 
-  <div class="pill">
-    <span class="dot fixed"></span><span>Fixed</span>
+  <div class="pill" title="Color-coded categories (classes are individually colored)">
+    <span class="dot class"></span><span>Classes</span>
+    <span class="dot gym"></span><span>Gym</span>
+    <span class="dot lunch"></span><span>Lunch</span>
+    <span class="dot research"></span><span>Research</span>
     <span class="dot focus"></span><span>Focus</span>
     <span class="dot task"></span><span>Tasks</span>
   </div>
@@ -173,10 +288,10 @@
 <div class="wrap">
   <aside class="panel">
     <h2>Add a Task</h2>
-    <p>For when you want to schedule something besides “panic.”</p>
+    <p>Add tasks manually. Focus is auto-planned (but you can move it).</p>
 
     <label>Title</label>
-    <input id="title" placeholder="e.g., Study: Data Mgmt" />
+    <input id="title" placeholder="e.g., Study: Life Science" />
 
     <div class="row">
       <div>
@@ -221,20 +336,42 @@
     </div>
 
     <div class="legend">
-      <span class="pill"><span class="dot fixed"></span>Fixed = classes + gym + lunch + research</span>
-      <span class="pill"><span class="dot focus"></span>Focus = auto-planned (9am–8pm)</span>
+      <span class="pill">Focus rules: 9:00–20:00 only</span>
+      <span class="pill">Target ≥ 20 hours/week (Mon–Sat)</span>
+      <span class="pill">Blocks 1–4 hours (prefers 3h)</span>
     </div>
-
-    <p><b>Focus rules:</b> never before 9:00 AM, never after 8:00 PM, block sizes 1–4 hours, target ≥ 20 hours/week (Mon–Sat).</p>
   </aside>
 
   <main id="calendar"></main>
 </div>
 
+<!-- Tiny Notepad -->
+<div class="notepad" aria-label="Notepad">
+  <header>
+    <div>
+      <h3>Mini Notepad</h3>
+      <div class="mini">to-do + quick notes</div>
+    </div>
+    <button id="todoClearDone" title="Clear completed items" style="padding:6px 10px;border-radius:12px;font-size:11px;">Clear done</button>
+  </header>
+
+  <div class="addRow">
+    <input id="todoInput" placeholder="Add a to-do…" />
+    <button id="todoAdd" class="primary" style="background:var(--btn);color:var(--btnText);border-color:rgba(15,23,42,.15);">Add</button>
+  </div>
+
+  <div class="list">
+    <ul id="todoList"></ul>
+  </div>
+
+  <textarea id="quickNotes" placeholder="Quick notes…"></textarea>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
 <script>
 /* ========= Storage ========= */
-const LS_KEY = "bella_calendar_nonfixed_v2";
+const LS_KEY = "bella_calendar_nonfixed_v4";
+const TODO_KEY = "bella_todo_v1";
 
 function loadNonFixed(){
   try{
@@ -252,7 +389,6 @@ function saveNonFixed(events){
 
 /* ========= Helpers ========= */
 function uid(){ return Math.random().toString(16).slice(2) + Date.now().toString(16); }
-function overlaps(aStart,aEnd,bStart,bEnd){ return (aStart < bEnd) && (bStart < aEnd); }
 function mins(ms){ return Math.round(ms/60000); }
 
 function startOfWeekMonday(d){
@@ -274,80 +410,116 @@ function setTime(baseDate, hhmm){
   d.setHours(h,m,0,0);
   return d;
 }
-function colorFor(kind){
-  if(kind === "fixed") return "rgba(59,130,246,.18)";
-  if(kind === "focus") return "rgba(168,85,247,.18)";
-  return "rgba(236,72,153,.16)";
+function getCss(varName){
+  return getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
 }
-function classFor(kind){
-  if(kind === "fixed") return "ev-fixed";
-  if(kind === "focus") return "ev-focus";
-  return "ev-task";
+
+/* ========= Colors =========
+   Each class gets its own consistent pastel color.
+   These are “darker pastels” so you can actually see them.
+*/
+const CLASS_COLORS = {
+  "Data Mgmt Analysis w/ Excel":   "rgba(99,102,241,.30)",  // indigo
+  "Life Science Lab":              "rgba(16,185,129,.28)",  // emerald
+  "Life Science":                  "rgba(34,211,238,.28)",  // cyan
+  "Intro to Hispanic Lit.":        "rgba(251,146,60,.28)",  // orange
+  "Honors Film Appreciation":      "rgba(244,114,182,.26)", // rose
+  "Art Appreciation":              "rgba(250,204,21,.28)",  // yellow
+  "RI: Exper Design Data Analysis":"rgba(147,197,253,.32)"  // light blue
+};
+
+const CATEGORY_COLORS = {
+  gym:      getCss("--c-gym"),
+  lunch:    getCss("--c-lunch"),
+  research: getCss("--c-research"),
+  focus:    getCss("--c-focus"),
+  task:     getCss("--c-task")
+};
+
+function styleForFixed(item){
+  // classes: per-title color
+  if(item.category === "class"){
+    const color = CLASS_COLORS[item.title] || "rgba(99,102,241,.26)";
+    return { backgroundColor: color, classNames: ["ev-fixed"] };
+  }
+  // other fixed categories
+  const color = CATEGORY_COLORS[item.category] || "rgba(148,163,184,.22)";
+  return { backgroundColor: color, classNames: ["ev-fixed"] };
+}
+function styleForNonFixed(kind){
+  const color = CATEGORY_COLORS[kind] || CATEGORY_COLORS.task;
+  const className = (kind === "focus") ? "ev-focus" : "ev-task";
+  return { backgroundColor: color, classNames: [className] };
 }
 
 /* ========= Fixed recurring schedule =========
-   These appear every week. Locked. Not saved in localStorage.
+   These repeat weekly and are locked.
+   Gym/Lunch corrected: Thu/Fri/Sat match Wed.
 */
 const fixedRecurring = [
-  // --- Classes (from screenshot; adjust in UI by editing code if needed) ---
-  { title:"Data Mgmt Analysis w/ Excel", daysOfWeek:[1], startTime:"14:00", endTime:"17:00", notes:"Mon 2–5" },
-  { title:"Life Science Lab", daysOfWeek:[1], startTime:"17:00", endTime:"19:00", notes:"Mon 5–7" },
+  // Classes
+  { title:"Data Mgmt Analysis w/ Excel", category:"class", daysOfWeek:[1], startTime:"14:00", endTime:"17:00", notes:"Mon 2–5" },
+  { title:"Life Science Lab", category:"class", daysOfWeek:[1], startTime:"17:00", endTime:"19:00", notes:"Mon 5–7" },
 
-  { title:"Life Science", daysOfWeek:[2], startTime:"12:00", endTime:"14:00", notes:"Tue 12–2" },
-  { title:"Intro to Hispanic Lit.", daysOfWeek:[2], startTime:"14:00", endTime:"15:00", notes:"Tue 2–3" },
+  { title:"Life Science", category:"class", daysOfWeek:[2], startTime:"12:00", endTime:"14:00", notes:"Tue 12–2" },
+  { title:"Intro to Hispanic Lit.", category:"class", daysOfWeek:[2], startTime:"14:00", endTime:"15:00", notes:"Tue 2–3" },
 
-  { title:"Honors Film Appreciation", daysOfWeek:[3], startTime:"09:00", endTime:"11:00", notes:"Wed 9–11" },
-  { title:"Art Appreciation", daysOfWeek:[3], startTime:"14:00", endTime:"15:00", notes:"Wed 2–3" },
-  { title:"RI: Exper Design Data Analysis", daysOfWeek:[3], startTime:"16:00", endTime:"17:00", notes:"Wed 4–5" },
+  { title:"Honors Film Appreciation", category:"class", daysOfWeek:[3], startTime:"09:00", endTime:"11:00", notes:"Wed 9–11" },
+  { title:"Art Appreciation", category:"class", daysOfWeek:[3], startTime:"14:00", endTime:"15:00", notes:"Wed 2–3" },
+  { title:"RI: Exper Design Data Analysis", category:"class", daysOfWeek:[3], startTime:"16:00", endTime:"17:00", notes:"Wed 4–5" },
 
-  { title:"Research (Finite Lattice)", daysOfWeek:[4], startTime:"09:00", endTime:"11:00", notes:"Thu 9–11" },
-  { title:"Intro to Hispanic Lit.", daysOfWeek:[4], startTime:"14:00", endTime:"15:00", notes:"Thu 2–3" },
+  { title:"Research (Finite Lattice)", category:"research", daysOfWeek:[4], startTime:"09:00", endTime:"11:00", notes:"Thu 9–11" },
+  { title:"Intro to Hispanic Lit.", category:"class", daysOfWeek:[4], startTime:"14:00", endTime:"15:00", notes:"Thu 2–3" },
 
-  { title:"Honors Film Appreciation", daysOfWeek:[5], startTime:"09:00", endTime:"11:00", notes:"Fri 9–11" },
-  { title:"Art Appreciation", daysOfWeek:[5], startTime:"14:00", endTime:"15:00", notes:"Fri 2–3" },
-  { title:"RI: Exper Design Data Analysis", daysOfWeek:[5], startTime:"16:00", endTime:"17:00", notes:"Fri 4–5" },
+  { title:"Honors Film Appreciation", category:"class", daysOfWeek:[5], startTime:"09:00", endTime:"11:00", notes:"Fri 9–11" },
+  { title:"Art Appreciation", category:"class", daysOfWeek:[5], startTime:"14:00", endTime:"15:00", notes:"Fri 2–3" },
+  { title:"RI: Exper Design Data Analysis", category:"class", daysOfWeek:[5], startTime:"16:00", endTime:"17:00", notes:"Fri 4–5" },
 
-  // --- Gym + Lunch (your exact rules) ---
-  { title:"Gym", daysOfWeek:[1,4,5,6], startTime:"10:00", endTime:"12:00", notes:"Mon/Thu/Fri/Sat" },
-  { title:"Lunch", daysOfWeek:[1,4,5,6], startTime:"12:00", endTime:"13:00", notes:"Mon/Thu/Fri/Sat" },
+  // Gym/Lunch rules
+  // Monday
+  { title:"Gym", category:"gym", daysOfWeek:[1], startTime:"10:00", endTime:"12:00", notes:"Mon" },
+  { title:"Lunch", category:"lunch", daysOfWeek:[1], startTime:"12:00", endTime:"13:00", notes:"Mon" },
 
-  { title:"Gym", daysOfWeek:[2], startTime:"09:00", endTime:"10:30", notes:"Tue" },
-  { title:"Lunch", daysOfWeek:[2], startTime:"10:30", endTime:"11:30", notes:"Tue" },
+  // Tuesday
+  { title:"Gym", category:"gym", daysOfWeek:[2], startTime:"09:00", endTime:"10:30", notes:"Tue" },
+  { title:"Lunch", category:"lunch", daysOfWeek:[2], startTime:"10:30", endTime:"11:30", notes:"Tue" },
 
-  { title:"Gym", daysOfWeek:[3], startTime:"11:00", endTime:"12:30", notes:"Wed" },
-  { title:"Lunch", daysOfWeek:[3], startTime:"12:30", endTime:"13:30", notes:"Wed" },
+  // Wed + Thu/Fri/Sat same pattern
+  { title:"Gym", category:"gym", daysOfWeek:[3,4,5,6], startTime:"11:00", endTime:"12:30", notes:"Wed/Thu/Fri/Sat" },
+  { title:"Lunch", category:"lunch", daysOfWeek:[3,4,5,6], startTime:"12:30", endTime:"13:30", notes:"Wed/Thu/Fri/Sat" },
 ];
 
 function fixedToFullCalendarEvents(){
-  return fixedRecurring.map(r => ({
-    id: "fixed_" + uid(),
-    title: r.title,
-    daysOfWeek: r.daysOfWeek,
-    startTime: r.startTime,
-    endTime: r.endTime,
-    backgroundColor: colorFor("fixed"),
-    classNames: [classFor("fixed")],
-    editable: false,
-    durationEditable: false,
-    startEditable: false,
-    extendedProps: { kind:"fixed", locked:true, notes: r.notes || "" }
-  }));
+  return fixedRecurring.map(r => {
+    const s = styleForFixed(r);
+    return {
+      id: "fixed_" + uid(),
+      title: r.title,
+      daysOfWeek: r.daysOfWeek,
+      startTime: r.startTime,
+      endTime: r.endTime,
+      ...s,
+      editable: false,
+      durationEditable: false,
+      startEditable: false,
+      extendedProps: { kind:"fixed", locked:true, notes: r.notes || "", category: r.category }
+    };
+  });
 }
 
 /* ========= Focus Generator =========
    Constraints:
-   - Mon–Sat only (no Sunday)
+   - Mon–Sat only
    - Within 09:00–20:00
-   - Block size 60–240 min (1–4 hours)
+   - Block size 60–240 minutes
    - Target >= 20 hours/week
-   - Prefer 180 min blocks; then 120; then 60
+   - Prefers 3h blocks, then 2h, then 1h
 */
 const FOCUS_TARGET_MIN = 20 * 60;
 const DAY_START = "09:00";
 const DAY_END = "20:00";
 
 function getBusyIntervalsForDay(weekStart, dow, events){
-  // events: actual dated events (non-recurring) + expanded fixed for that week
   const base = addDays(weekStart, dow-1); // dow 1=Mon
   const dayStart = new Date(base); dayStart.setHours(0,0,0,0);
   const dayEnd = new Date(base); dayEnd.setHours(23,59,59,999);
@@ -361,7 +533,6 @@ function getBusyIntervalsForDay(weekStart, dow, events){
     }))
     .sort((a,b) => a.start - b.start);
 
-  // merge overlaps
   const merged = [];
   for(const it of intervals){
     if(!merged.length){ merged.push(it); continue; }
@@ -388,112 +559,14 @@ function findGaps(weekStart, dow, busy, winStartHHMM, winEndHHMM){
     const bs = b.start < winStart ? winStart : b.start;
     const be = b.end > winEnd ? winEnd : b.end;
 
-    if(cursor < bs){
-      gaps.push({ start:new Date(cursor), end:new Date(bs) });
-    }
+    if(cursor < bs) gaps.push({ start:new Date(cursor), end:new Date(bs) });
     cursor = new Date(Math.max(cursor, be));
   }
-
   if(cursor < winEnd) gaps.push({ start:cursor, end:winEnd });
   return gaps;
 }
 
-function generateFocusForWeek(calendar){
-  // Visible week start based on calendar date
-  const viewDate = calendar.getDate();
-  const weekStart = startOfWeekMonday(viewDate);
-
-  // Expand fixed recurring into dated busy blocks for this week
-  const expandedFixed = expandFixedForWeek(weekStart);
-
-  // Include non-fixed dated events that already exist (tasks + existing focus)
-  const existingNonFixed = calendar.getEvents()
-    .filter(e => e.extendedProps?.kind !== "fixed")
-    .map(e => ({ start:e.start, end:e.end, kind: e.extendedProps?.kind || "task" }));
-
-  // Busy = fixed + non-fixed tasks (but NOT focus, because we are regenerating focus)
-  const busyBase = [
-    ...expandedFixed,
-    ...existingNonFixed.filter(e => e.kind !== "focus")
-  ].map(e => ({ start: e.start, end: e.end }));
-
-  const focusEvents = [];
-  let remaining = FOCUS_TARGET_MIN;
-
-  const blockPrefs = [180, 120, 60];     // minutes
-  const maxBlock = 240;
-
-  // Mon..Sat
-  for(const dow of [1,2,3,4,5,6]){
-    if(remaining <= 0) break;
-
-    // Build busy intervals per day
-    const busyIntervals = getBusyIntervalsForDay(weekStart, dow, busyBase);
-
-    // Find gaps within allowed window 09:00–20:00
-    const gaps = findGaps(weekStart, dow, busyIntervals, DAY_START, DAY_END);
-
-    for(const gap of gaps){
-      if(remaining <= 0) break;
-      let gapMin = mins(gap.end - gap.start);
-      if(gapMin < 60) continue;
-
-      // Fill this gap with blocks, preferring 3h, then 2h, then 1h, respecting max 4h
-      let cursor = new Date(gap.start);
-
-      while(gapMin >= 60 && remaining > 0){
-        let chosen = null;
-
-        // choose preferred block that fits, but don't exceed remaining too aggressively
-        for(const p of blockPrefs){
-          if(p <= gapMin && p <= maxBlock){
-            chosen = p;
-            break;
-          }
-        }
-        // if gap is huge, you said up to 4 hours, so we can sometimes do 240
-        if(gapMin >= 240) chosen = 240;
-        // still nothing? drop to whatever fits
-        if(!chosen) chosen = Math.min(120, gapMin);
-        if(chosen < 60) break;
-
-        // If remaining is smaller, pick a smaller block if possible
-        if(remaining < chosen){
-          if(remaining >= 180 && gapMin >= 180) chosen = 180;
-          else if(remaining >= 120 && gapMin >= 120) chosen = 120;
-          else if(remaining >= 60 && gapMin >= 60) chosen = 60;
-          else break;
-        }
-
-        const end = new Date(cursor.getTime() + chosen*60000);
-        // hard stop: no focus past 20:00
-        const dayEnd = setTime(addDays(weekStart, dow-1), DAY_END);
-        if(end > dayEnd) break;
-
-        // create focus
-        focusEvents.push({
-          id: uid(),
-          title: "Focus",
-          start: cursor.toISOString(),
-          end: end.toISOString(),
-          backgroundColor: colorFor("focus"),
-          classNames: [classFor("focus")],
-          extendedProps: { kind:"focus", locked:false, notes:"Auto-generated. Drag/resize if you want." }
-        });
-
-        // advance
-        remaining -= chosen;
-        cursor = new Date(end);
-        gapMin = mins(gap.end - cursor);
-      }
-    }
-  }
-
-  return focusEvents;
-}
-
 function expandFixedForWeek(weekStart){
-  // Create dated intervals for busy-checking only
   const expanded = [];
   for(const r of fixedRecurring){
     for(const dow of r.daysOfWeek){
@@ -506,11 +579,91 @@ function expandFixedForWeek(weekStart){
   return expanded;
 }
 
+function generateFocusForWeek(calendar){
+  const weekStart = startOfWeekMonday(calendar.getDate());
+
+  const expandedFixed = expandFixedForWeek(weekStart);
+
+  const existingNonFixed = calendar.getEvents()
+    .filter(e => e.extendedProps?.kind !== "fixed")
+    .map(e => ({ start:e.start, end:e.end, kind: e.extendedProps?.kind || "task" }));
+
+  // Busy = fixed + tasks (exclude focus because we regenerate it)
+  const busyBase = [
+    ...expandedFixed.map(e => ({ start:e.start, end:e.end })),
+    ...existingNonFixed.filter(e => e.kind !== "focus").map(e => ({ start:e.start, end:e.end }))
+  ].map(e => ({ start:e.start, end:e.end }));
+
+  let remaining = FOCUS_TARGET_MIN;
+  const focusEvents = [];
+
+  // Prefer blocks: 3h, 2h, 1h. Allow 4h if huge gap + we still need lots.
+  const prefs = [180, 120, 60];
+
+  for(const dow of [1,2,3,4,5,6]){
+    if(remaining <= 0) break;
+
+    const busyIntervals = getBusyIntervalsForDay(weekStart, dow, busyBase);
+    const gaps = findGaps(weekStart, dow, busyIntervals, DAY_START, DAY_END);
+
+    for(const gap of gaps){
+      if(remaining <= 0) break;
+
+      let cursor = new Date(gap.start);
+      let gapMin = mins(gap.end - cursor);
+      if(gapMin < 60) continue;
+
+      while(gapMin >= 60 && remaining > 0){
+        let chosen = null;
+
+        // 4h if it fits and we still need it
+        if(gapMin >= 240 && remaining >= 240) chosen = 240;
+        else {
+          for(const p of prefs){
+            if(p <= gapMin){
+              chosen = p;
+              break;
+            }
+          }
+        }
+        if(!chosen) break;
+
+        // Don’t overshoot remaining unnecessarily
+        if(remaining < chosen){
+          if(remaining >= 180 && gapMin >= 180) chosen = 180;
+          else if(remaining >= 120 && gapMin >= 120) chosen = 120;
+          else if(remaining >= 60 && gapMin >= 60) chosen = 60;
+          else break;
+        }
+
+        const end = new Date(cursor.getTime() + chosen*60000);
+        const hardEnd = setTime(addDays(weekStart, dow-1), DAY_END);
+        if(end > hardEnd) break;
+
+        const s = styleForNonFixed("focus");
+        focusEvents.push({
+          id: uid(),
+          title: "Focus",
+          start: cursor.toISOString(),
+          end: end.toISOString(),
+          ...s,
+          extendedProps: { kind:"focus", locked:false, notes:"Auto-generated. Drag/resize if you want.", category:"focus" }
+        });
+
+        remaining -= chosen;
+        cursor = new Date(end);
+        gapMin = mins(gap.end - cursor);
+      }
+    }
+  }
+
+  return focusEvents;
+}
+
 /* ========= Calendar Setup ========= */
-const calendarEl = document.getElementById('calendar');
 const nonFixedStored = loadNonFixed();
 
-const calendar = new FullCalendar.Calendar(calendarEl, {
+const calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
   initialView: 'timeGridWeek',
   firstDay: 1,
   nowIndicator: true,
@@ -528,28 +681,26 @@ const calendar = new FullCalendar.Calendar(calendarEl, {
   },
 
   eventSources: [
-    { events: fixedToFullCalendarEvents() },   // recurring fixed schedule
-    { events: nonFixedStored }                 // saved tasks + focus
+    { events: fixedToFullCalendarEvents() },
+    { events: nonFixedStored }
   ],
 
   eventAllow: function(dropInfo, draggedEvent){
-    const locked = draggedEvent.extendedProps?.locked;
-    const kind = draggedEvent.extendedProps?.kind;
-    if(kind === "fixed" || locked) return false;
+    if(draggedEvent.extendedProps?.kind === "fixed" || draggedEvent.extendedProps?.locked) return false;
     return true;
   },
 
-  select: function(selectionInfo){
+  select: function(sel){
     const title = prompt("New event title:");
     if(title && title.trim()){
+      const s = styleForNonFixed("task");
       calendar.addEvent({
         id: uid(),
         title: title.trim(),
-        start: selectionInfo.start,
-        end: selectionInfo.end,
-        backgroundColor: colorFor("task"),
-        classNames: [classFor("task")],
-        extendedProps: { kind:"task", locked:false, notes:"" }
+        start: sel.start,
+        end: sel.end,
+        ...s,
+        extendedProps: { kind:"task", locked:false, notes:"", category:"task" }
       });
       persistNonFixed();
     }
@@ -561,7 +712,9 @@ const calendar = new FullCalendar.Calendar(calendarEl, {
     const kind = ev.extendedProps?.kind || "task";
 
     if(kind === "fixed"){
-      alert(`${ev.title}\n\nFixed event (locked).\n${ev.extendedProps?.notes || ""}`);
+      // also show category so you can verify colors
+      const cat = ev.extendedProps?.category || "";
+      alert(`${ev.title}\n\nFixed (locked) • ${cat}\n${ev.extendedProps?.notes || ""}`);
       return;
     }
 
@@ -593,9 +746,8 @@ document.getElementById("addBtn").addEventListener("click", () => {
   const endHHMM = document.getElementById("end").value;
   const notes = document.getElementById("notes").value || "";
 
-  // Put it into the currently visible week, not “whatever week the page loaded”
   const weekStart = startOfWeekMonday(calendar.getDate());
-  const dayIndex = (dow === 0) ? 6 : (dow - 1); // map Sunday to end
+  const dayIndex = (dow === 0) ? 6 : (dow - 1);
   const base = addDays(weekStart, dayIndex);
   const start = setTime(base, startHHMM);
   const end = setTime(base, endHHMM);
@@ -605,14 +757,14 @@ document.getElementById("addBtn").addEventListener("click", () => {
     return;
   }
 
+  const s = styleForNonFixed(type);
   calendar.addEvent({
     id: uid(),
     title,
     start,
     end,
-    backgroundColor: colorFor(type),
-    classNames: [classFor(type)],
-    extendedProps: { kind:type, locked:false, notes }
+    ...s,
+    extendedProps: { kind:type, locked:false, notes, category:type }
   });
 
   persistNonFixed();
@@ -625,8 +777,6 @@ document.getElementById("regenBtn").addEventListener("click", () => {
 document.getElementById("resetBtn").addEventListener("click", () => {
   const ok = confirm("Reset deletes your saved tasks + focus. Fixed schedule stays. Continue?");
   if(!ok) return;
-
-  // Remove all non-fixed events
   calendar.getEvents().forEach(ev => {
     if(ev.extendedProps?.kind !== "fixed") ev.remove();
   });
@@ -637,51 +787,140 @@ document.getElementById("resetBtn").addEventListener("click", () => {
 function persistNonFixed(){
   const nonFixed = calendar.getEvents()
     .filter(ev => ev.extendedProps?.kind !== "fixed")
-    .map(ev => ({
-      id: ev.id,
-      title: ev.title,
-      start: ev.start ? ev.start.toISOString() : null,
-      end: ev.end ? ev.end.toISOString() : null,
-      backgroundColor: ev.backgroundColor || colorFor(ev.extendedProps?.kind || "task"),
-      classNames: ev.classNames || [],
-      extendedProps: {
-        kind: ev.extendedProps?.kind || "task",
-        locked: !!ev.extendedProps?.locked,
-        notes: ev.extendedProps?.notes || ""
-      }
-    }));
+    .map(ev => {
+      const kind = ev.extendedProps?.kind || "task";
+      const s = styleForNonFixed(kind);
+      return {
+        id: ev.id,
+        title: ev.title,
+        start: ev.start ? ev.start.toISOString() : null,
+        end: ev.end ? ev.end.toISOString() : null,
+        backgroundColor: ev.backgroundColor || s.backgroundColor,
+        classNames: ev.classNames || s.classNames,
+        extendedProps: {
+          kind,
+          locked: !!ev.extendedProps?.locked,
+          notes: ev.extendedProps?.notes || "",
+          category: ev.extendedProps?.category || kind
+        }
+      };
+    });
 
   saveNonFixed(nonFixed);
 }
 
-/* ========= Regenerate focus (works for real) ========= */
+/* ========= Regenerate focus (visible week) ========= */
 function regenerateFocusCurrentWeek(){
   const weekStart = startOfWeekMonday(calendar.getDate());
   const weekEnd = addDays(weekStart, 7);
 
-  // Remove focus events only in this visible week
+  // remove focus events that intersect this week
   calendar.getEvents().forEach(ev => {
-    const kind = ev.extendedProps?.kind;
-    if(kind !== "focus") return;
-
+    if(ev.extendedProps?.kind !== "focus") return;
     const s = ev.start;
     const e = ev.end || ev.start;
-    // if intersects week range
-    if(s < weekEnd && e > weekStart){
-      ev.remove();
-    }
+    if(s < weekEnd && e > weekStart) ev.remove();
   });
 
-  // Generate new focus blocks for this week
   const newFocus = generateFocusForWeek(calendar);
   newFocus.forEach(e => calendar.addEvent(e));
 
   persistNonFixed();
-
-  // tiny confirmation without being annoying
-  const totalMins = newFocus.reduce((sum,e)=> sum + mins(new Date(e.end)-new Date(e.start)), 0);
-  console.log("Regenerated focus minutes:", totalMins);
 }
+
+/* ========= Mini Notepad / To-do ========= */
+function loadTodoState(){
+  try{
+    const raw = localStorage.getItem(TODO_KEY);
+    if(!raw) return { items: [], notes: "" };
+    const parsed = JSON.parse(raw);
+    return {
+      items: Array.isArray(parsed.items) ? parsed.items : [],
+      notes: typeof parsed.notes === "string" ? parsed.notes : ""
+    };
+  }catch{
+    return { items: [], notes: "" };
+  }
+}
+function saveTodoState(state){
+  localStorage.setItem(TODO_KEY, JSON.stringify(state));
+}
+
+const todoInput = document.getElementById("todoInput");
+const todoAdd = document.getElementById("todoAdd");
+const todoList = document.getElementById("todoList");
+const quickNotes = document.getElementById("quickNotes");
+const todoClearDone = document.getElementById("todoClearDone");
+
+let todoState = loadTodoState();
+quickNotes.value = todoState.notes;
+
+function renderTodos(){
+  todoList.innerHTML = "";
+  for(const item of todoState.items){
+    const li = document.createElement("li");
+    li.className = item.done ? "done" : "";
+
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = !!item.done;
+    cb.style.marginTop = "2px";
+    cb.addEventListener("change", () => {
+      item.done = cb.checked;
+      saveTodoState(todoState);
+      renderTodos();
+    });
+
+    const text = document.createElement("div");
+    text.className = "text";
+    text.textContent = item.text;
+
+    const x = document.createElement("button");
+    x.className = "x";
+    x.textContent = "✕";
+    x.title = "Delete";
+    x.addEventListener("click", () => {
+      todoState.items = todoState.items.filter(it => it.id !== item.id);
+      saveTodoState(todoState);
+      renderTodos();
+    });
+
+    li.appendChild(cb);
+    li.appendChild(text);
+    li.appendChild(x);
+    todoList.appendChild(li);
+  }
+}
+
+todoAdd.addEventListener("click", () => {
+  const text = (todoInput.value || "").trim();
+  if(!text) return;
+  todoState.items.unshift({ id: uid(), text, done:false });
+  todoInput.value = "";
+  saveTodoState(todoState);
+  renderTodos();
+});
+todoInput.addEventListener("keydown", (e) => {
+  if(e.key === "Enter"){
+    e.preventDefault();
+    todoAdd.click();
+  }
+});
+
+quickNotes.addEventListener("input", () => {
+  todoState.notes = quickNotes.value;
+  saveTodoState(todoState);
+});
+
+todoClearDone.addEventListener("click", () => {
+  todoState.items = todoState.items.filter(it => !it.done);
+  saveTodoState(todoState);
+  renderTodos();
+});
+
+renderTodos();
+
+/* If you add a NEW class later, just add it to CLASS_COLORS up top so it gets its own color. */
 </script>
 </body>
 </html>
